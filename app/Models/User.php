@@ -15,6 +15,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'activo',
     ];
 
     protected $hidden = [
@@ -22,10 +23,28 @@ class User extends Authenticatable
         'remember_token',
     ];
 
-    // Métodos para verificar permisos fácilmente
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'activo' => 'boolean',
+        ];
+    }
+
+    public function pedidos()
+    {
+        return $this->hasMany(Pedido::class);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    public function isStaff(): bool
+    {
+        return in_array($this->role, ['admin', 'trabajador']);
     }
 
     public function isCliente(): bool

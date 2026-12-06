@@ -9,14 +9,12 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    // Mostrar formulario de Login con imagen aleatoria
     public function showLogin()
     {
         $imagenRandom = rand(1, 50);
         return view('auth.login', compact('imagenRandom'));
     }
 
-    // Procesar Inicio de Sesión
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -34,14 +32,12 @@ class AuthController extends Controller
         ])->onlyInput('email');
     }
 
-    // Mostrar formulario de Registro con imagen aleatoria
     public function showRegister()
     {
         $imagenRandom = rand(1, 50);
         return view('auth.register', compact('imagenRandom'));
     }
 
-    // Procesar Registro de Cliente
     public function register(Request $request)
     {
         $request->validate([
@@ -62,7 +58,6 @@ class AuthController extends Controller
         return redirect()->route('home')->with('success', '¡Cuenta creada con éxito! Bienvenido a Dulce Tentación.');
     }
 
-    // Cerrar Sesión
     public function logout(Request $request)
     {
         Auth::logout();

@@ -62,14 +62,12 @@
 @section('content')
     <div class="container py-5">
 
-        <!-- Botón para Volver al Catálogo -->
         <div class="mb-4">
             <a href="{{ route('home') }}" class="btn btn-outline-secondary rounded-pill px-4">
                 <i class="bi bi-arrow-left me-2"></i> Volver al Catálogo
             </a>
         </div>
 
-        <!-- Mensajes de Notificación -->
         @if(session('success'))
             <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4" role="alert">
                 <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
@@ -80,7 +78,7 @@
         <div class="card product-detail-card">
             <div class="row g-0">
 
-                <!-- Fotografía del Postre -->
+                <!-- Imagen del producto -->
                 <div class="col-lg-6">
                     <div class="product-detail-img-box">
                         <img src="{{ asset($producto->imagen) }}" alt="{{ $producto->nombre }}"
@@ -92,10 +90,9 @@
                     </div>
                 </div>
 
-                <!-- Detalles e Información -->
+                <!-- Detalles del producto -->
                 <div class="col-lg-6 p-4 p-md-5 d-flex flex-column justify-content-between">
                     <div>
-                        <!-- Valoración -->
                         <div class="d-flex align-items-center gap-2 mb-2">
                             <div class="text-warning small">
                                 <i class="bi bi-star-fill"></i>
@@ -109,14 +106,25 @@
 
                         <h1 class="display-6 fw-bold mb-3">{{ $producto->nombre }}</h1>
 
-                        <!-- Precio y Tamaño -->
-                        <div class="d-flex align-items-baseline gap-3 mb-4">
+                        <!-- Precio, tamaño y stock -->
+                        <div class="d-flex align-items-center flex-wrap gap-3 mb-4">
                             <span class="price-tag">${{ number_format($producto->precio, 2) }} <small
                                     class="fs-6 text-muted">MXN</small></span>
+
                             <span class="info-badge">
                                 <i class="bi bi-pie-chart-fill me-1 text-danger"></i>
                                 {{ $producto->porciones ?? 'Individual' }}
                             </span>
+
+                            <div
+                                class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill border bg-light small fw-bold">
+                                <i class="bi bi-box-seam text-danger"></i>
+                                <span>Disponibles:</span>
+                                <span
+                                    class="badge {{ $producto->stock > 5 ? 'bg-success' : ($producto->stock > 0 ? 'bg-warning text-dark' : 'bg-danger') }} rounded-pill">
+                                    {{ $producto->stock }} unidades
+                                </span>
+                            </div>
                         </div>
 
                         <h6 class="fw-bold text-muted text-uppercase small mb-2">Descripción del Postre</h6>
@@ -125,19 +133,29 @@
                         </p>
                     </div>
 
-                    <!-- Botones para el Cliente / Usuario General -->
+                    <!-- Acciones de compra -->
                     <div>
-                        <div class="d-flex gap-3 mb-4">
-                            <input type="number" id="cantidad-producto" class="form-control rounded-pill text-center"
-                                value="1" min="1" style="width: 80px;">
+                        @auth
+                            <div class="d-flex gap-3 mb-4">
+                                <input type="number" id="cantidad-producto" class="form-control text-center rounded-pill"
+                                    value="1" min="1" max="{{ $producto->stock }}" style="width: 80px;">
 
-                            <button class="btn btn-custom btn-lg rounded-pill flex-grow-1 py-3" id="btn-agregar-detalle"
-                                data-id="{{ $producto->id }}">
-                                <i class="bi bi-bag-heart-fill me-2"></i> Añadir al Carrito
-                            </button>
-                        </div>
+                                <button class="btn btn-custom btn-lg rounded-pill flex-grow-1 py-3" id="btn-agregar-detalle"
+                                    data-id="{{ $producto->id }}">
+                                    <i class="bi bi-bag-heart-fill me-2"></i> Añadir al Carrito
+                                </button>
+                            </div>
+                        @else
+                            <div
+                                class="alert alert-light border rounded-4 p-3 mt-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                                <span class="small text-muted"><i class="bi bi-lock-fill text-danger me-1"></i> Inicia sesión
+                                    para añadir este postre a tu pedido.</span>
+                                <a href="{{ route('login') }}" class="btn btn-custom btn-sm rounded-pill px-4">Iniciar
+                                    Sesión</a>
+                            </div>
+                        @endauth
 
-                        <!-- Panel Exclusivo para Administradores (Editar y Eliminar) -->
+                        <!-- Acciones de administración -->
                         @auth
                             @if(auth()->user()->isAdmin())
                                 <div class="admin-actions-box mt-3">
@@ -145,13 +163,11 @@
                                     <h6 class="fw-bold mb-3">Gestión de este Producto</h6>
 
                                     <div class="d-flex gap-2">
-                                        <!-- Botón Editar -->
                                         <a href="{{ route('productos.edit', $producto->id) }}"
                                             class="btn btn-warning text-dark rounded-pill fw-semibold px-4">
                                             <i class="bi bi-pencil-square me-1"></i> Editar
                                         </a>
 
-                                        <!-- Botón Eliminar con Modal de Confirmación -->
                                         <button type="button" class="btn btn-outline-danger rounded-pill fw-semibold px-4"
                                             data-bs-toggle="modal" data-bs-target="#confirmDeleteModal">
                                             <i class="bi bi-trash-fill me-1"></i> Eliminar
@@ -167,7 +183,7 @@
         </div>
     </div>
 
-    <!-- Modal de Confirmación para Eliminar (Solo Admin) -->
+    <!-- Modal confirmación de eliminación -->
     @auth
         @if(auth()->user()->isAdmin())
             <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
@@ -199,7 +215,6 @@
 @endsection
 
 @section('scripts')
-
     <script>
         $('#btn-agregar-detalle').click(function () {
             let id = $(this).data('id');
@@ -217,9 +232,11 @@
                     $('.cart-badge').text(response.totalItems);
                     alert('¡Producto añadido al carrito correctamente!');
                     location.reload();
+                },
+                error: function (xhr) {
+                    alert(xhr.responseJSON?.message || 'No hay suficiente stock disponible.');
                 }
             });
         });
     </script>
-    
 @endsection

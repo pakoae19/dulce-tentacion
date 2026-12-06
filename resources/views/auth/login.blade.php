@@ -72,7 +72,7 @@
                             <div class="mb-3">
                                 <label class="form-label small fw-bold text-muted">Contraseña</label>
                                 <div class="input-group">
-                                    <input type="password" name="password" id="password" class="form-control border-end-0 rounded-start-3" placeholder="••••••••" required>
+                                    <input type="password" name="password" id="password" class="form-control border-end-0 rounded-start-3" placeholder="Ingresa tu contraseña" required>
                                     <button class="btn btn-password-toggle border-start-0 rounded-end-3 toggle-password" type="button" data-target="#password">
                                         <i class="bi bi-eye-slash"></i>
                                     </button>
