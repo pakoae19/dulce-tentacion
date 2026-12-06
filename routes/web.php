@@ -7,8 +7,20 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CheckoutController;
 
+// Rutas operativas (Administrador y Trabajador)
+Route::middleware(['auth', 'staff'])->group(function () {
+    // Gestión de Pedidos
+    Route::get('/admin/pedidos', [AdminController::class, 'pedidos'])->name('admin.pedidos');
+    Route::post('/admin/pedidos/{id}/estado', [AdminController::class, 'actualizarEstadoPedido'])->name('admin.pedidos.estado');
+
+    // Control de Stock
+    Route::get('/admin/stock', [AdminController::class, 'stock'])->name('admin.stock');
+    Route::post('/admin/stock/guardar', [AdminController::class, 'guardarStock'])->name('admin.stock.guardar');
+    Route::get('/admin/stock/pdf', [AdminController::class, 'descargarStockPdf'])->name('admin.stock.pdf');
+});
+
 // Rutas Exclusivas para Administrador
-Route::middleware(['auth', \App\Http\Middleware\AdminMiddleware::class])->group(function () {
+Route::middleware(['auth', 'admin'])->group(function () {
     // CRUD Productos
     Route::get('/agregar-producto', [ProductoController::class, 'create'])->name('productos.create');
     Route::post('/productos', [ProductoController::class, 'store'])->name('productos.store');
@@ -19,19 +31,10 @@ Route::middleware(['auth', \App\Http\Middleware\AdminMiddleware::class])->group(
     // Dashboard y Métricas
     Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
 
-    // Gestión de Pedidos
-    Route::get('/admin/pedidos', [AdminController::class, 'pedidos'])->name('admin.pedidos');
-    Route::post('/admin/pedidos/{id}/estado', [AdminController::class, 'actualizarEstadoPedido'])->name('admin.pedidos.estado');
-
     // Gestión de Usuarios (Clientes, Trabajadores, Admin)
     Route::get('/admin/usuarios', [AdminController::class, 'usuarios'])->name('admin.usuarios');
     Route::post('/admin/usuarios/{id}/actualizar', [AdminController::class, 'actualizarUsuario'])->name('admin.usuarios.actualizar');
     Route::post('/admin/usuarios/crear', [AdminController::class, 'crearUsuario'])->name('admin.usuarios.crear');
-
-    // Control de Stock
-    Route::get('/admin/stock', [AdminController::class, 'stock'])->name('admin.stock');
-    Route::post('/admin/stock/guardar', [AdminController::class, 'actualizarStock'])->name('admin.stock.guardar');
-    Route::get('/admin/stock/pdf', [AdminController::class, 'descargarStockPdf'])->name('admin.stock.pdf');
 
     // Cupones y Promociones
     Route::get('/admin/promociones', [AdminController::class, 'promociones'])->name('admin.promociones');

@@ -186,58 +186,66 @@
 
                     <!-- Menú de administración -->
                     @auth
-                        @if(auth()->user()->isAdmin())
+                        @if(auth()->user()->isStaff())
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle text-danger fw-bold" href="#" id="adminDropdown"
                                     role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bi bi-shield-lock-fill me-1"></i> Administración
+                                    <i class="bi bi-shield-lock-fill me-1"></i>
+                                    {{ auth()->user()->isAdmin() ? 'Administración' : 'Operación' }}
                                 </a>
                                 <ul class="dropdown-menu shadow-sm border-0 rounded-3 mt-2" aria-labelledby="adminDropdown">
-                                    <li>
-                                        <a class="dropdown-item d-flex align-items-center gap-2"
-                                            href="{{ route('admin.dashboard') }}">
-                                            <i class="bi bi-speedometer2 text-danger"></i> Dashboard y Métricas
-                                        </a>
-                                    </li>
+                                    @if(auth()->user()->isAdmin())
+                                        <li>
+                                            <a class="dropdown-item d-flex align-items-center gap-2"
+                                                href="{{ route('admin.dashboard') }}">
+                                                <i class="bi bi-speedometer2 text-danger"></i> Dashboard y Métricas
+                                            </a>
+                                        </li>
+                                    @endif
+
                                     <li>
                                         <a class="dropdown-item d-flex align-items-center gap-2"
                                             href="{{ route('admin.pedidos') }}">
                                             <i class="bi bi-receipt text-danger"></i> Gestión de Pedidos
                                         </a>
                                     </li>
-                                    <li>
-                                        <a class="dropdown-item d-flex align-items-center gap-2"
-                                            href="{{ route('admin.usuarios') }}">
-                                            <i class="bi bi-people text-danger"></i> Gestión de Usuarios
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <hr class="dropdown-divider">
-                                    </li>
-                                    <li>
-                                        <a class="dropdown-item d-flex align-items-center gap-2"
-                                            href="{{ route('productos.create') }}">
-                                            <i class="bi bi-plus-circle text-danger"></i> Agregar Postre
-                                        </a>
-                                    </li>
+
                                     <li>
                                         <a class="dropdown-item d-flex align-items-center gap-2"
                                             href="{{ route('admin.stock') }}">
                                             <i class="bi bi-box-seam text-danger"></i> Control de Stock
                                         </a>
                                     </li>
-                                    <li>
-                                        <a class="dropdown-item d-flex align-items-center gap-2"
-                                            href="{{ route('admin.promociones') }}">
-                                            <i class="bi bi-ticket-perforated text-danger"></i> Cupones y Promociones
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a class="dropdown-item d-flex align-items-center gap-2"
-                                            href="{{ route('admin.banner') }}">
-                                            <i class="bi bi-megaphone text-danger"></i> Banner y Mensaje Tienda
-                                        </a>
-                                    </li>
+
+                                    @if(auth()->user()->isAdmin())
+                                        <li>
+                                            <hr class="dropdown-divider">
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item d-flex align-items-center gap-2"
+                                                href="{{ route('admin.usuarios') }}">
+                                                <i class="bi bi-people text-danger"></i> Gestión de Usuarios
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item d-flex align-items-center gap-2"
+                                                href="{{ route('productos.create') }}">
+                                                <i class="bi bi-plus-circle text-danger"></i> Agregar Postre
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item d-flex align-items-center gap-2"
+                                                href="{{ route('admin.promociones') }}">
+                                                <i class="bi bi-ticket-perforated text-danger"></i> Cupones y Promociones
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item d-flex align-items-center gap-2"
+                                                href="{{ route('admin.banner') }}">
+                                                <i class="bi bi-megaphone text-danger"></i> Banner y Mensaje Tienda
+                                            </a>
+                                        </li>
+                                    @endif
                                 </ul>
                             </li>
                         @endif
@@ -264,7 +272,7 @@
                                     @php $totalCarritoHeader = 0; @endphp
                                     @forelse(session('cart', []) as $item)
                                         @php 
-                                            $subtotalItem = $item['precio'] * $item['cantidad'];
+                                                                                $subtotalItem = $item['precio'] * $item['cantidad'];
                                             $totalCarritoHeader += $subtotalItem;
                                         @endphp
                                         <div class="d-flex align-items-center gap-2 mb-3 border-bottom pb-2 item-dropdown-cart"
